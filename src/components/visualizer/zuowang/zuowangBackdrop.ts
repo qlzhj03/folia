@@ -264,7 +264,7 @@ const traceRidge = (context: Context2D, points: Array<{ x: number; y: number }>,
     context.lineTo(last.x, last.y + offsetY);
 };
 
-/** 画山脊：墨区填充 + 主分界线 + 向墨区偏移的等高线。墨区里再铺一层暗的青海波。 */
+/** 画山脊：墨区填充 + 主分界线 + 两侧的等高线。墨区里再铺一层暗的青海波。 */
 const paintRidge = (
     context: Context2D,
     width: number,
@@ -292,24 +292,36 @@ const paintRidge = (
     }
     context.restore();
 
-    // 等高线：从分界线往墨区偏移的几条细线，越远越细、越淡（参考视频里是「一条粗黑带 + 下方墨区」）。
+    // 等高线：主分界线两侧各几条细线，越远越细、越淡（参考视频里是「一条粗黑带 + 上下两侧的细等高线」）。
     context.save();
     context.lineCap = 'round';
-    context.strokeStyle = cssOf(palette.waveOnInk);
-    const lines = 4;
     const baseWidth = Math.max(1.5, height * 0.004);
+    const lines = 3;
+    const step = height * 0.02;
     for (let line = 0; line < lines; line += 1) {
-        context.globalAlpha = 0.85 - line * 0.18;
-        context.lineWidth = baseWidth * (1 - line * 0.16);
-        traceRidge(context, points, (line + 1) * height * 0.02);
+        const alpha = 0.85 - line * 0.22;
+        const lineWidth = baseWidth * (1 - line * 0.2);
+        // 墨区一侧：比墨略亮。
+        context.strokeStyle = cssOf(palette.waveOnInk);
+        context.globalAlpha = alpha;
+        context.lineWidth = lineWidth;
+        traceRidge(context, points, (line + 1) * step);
+        context.stroke();
+        // 纸区一侧：比纸略暗。
+        context.strokeStyle = cssOf(palette.wave);
+        context.globalAlpha = alpha * 0.75;
+        traceRidge(context, points, -(line + 1) * step);
         context.stroke();
     }
     context.restore();
 };
 
 export interface ZuowangBackdrop {
-    /** 重画这一帧的背景。`chapter` 决定画哪一章；`phase` 是形变相位，`reveal` 是章节入场的划入进度。 */
-    draw: (chapter: 'table' | 'paper', phase: number, reveal: number) => void;
+    /**
+     * 重画这一帧的背景。`chapter` 决定画哪一章；`phase` 是形变相位，`reveal` 是章节入场的划入进度。
+     * 返回本帧山脊的采样点（暗章没有山脊，返回空数组）：亮章的字要靠它判断自己是不是压在墨区上。
+     */
+    draw: (chapter: 'table' | 'paper', phase: number, reveal: number) => Array<{ x: number; y: number }>;
     /** 换尺寸、换主题、换像素密度时调用：缓存层按新键重建。 */
     resize: (size: ZuowangBackdropSize) => void;
     /** 释放离屏画布。 */
@@ -411,7 +423,7 @@ export const createZuowangBackdrop = (
     let waveOnInkPattern: CanvasPattern | null = null;
 
     const draw = (chapter: 'table' | 'paper', phase: number, reveal: number) => {
-        if (destroyed || !context) return;
+        if (destroyed || !context) return [];
         const layers = ensureCache();
         const width = canvas.width;
         const height = canvas.height;
@@ -419,7 +431,7 @@ export const createZuowangBackdrop = (
 
         if (chapter === 'table') {
             if (layers.table) context.drawImage(layers.table, 0, 0, width, height);
-            return;
+            return [];
         }
 
         if (layers.paper) context.drawImage(layers.paper, 0, 0, width, height);
@@ -431,6 +443,7 @@ export const createZuowangBackdrop = (
         }
         const points = ridgePoints(width, height, seed, phase, reveal);
         paintRidge(context, width, height, points, palette, waveOnInkPattern);
+        return points;
     };
 
     const resize = (next: ZuowangBackdropSize) => {
