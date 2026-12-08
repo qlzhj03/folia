@@ -294,6 +294,7 @@ exports[`command palette registry contract > keeps the registered command order 
   "visualizer-machi",
   "visualizer-nebbia",
   "visualizer-metaphor",
+  "visualizer-zuowang",
   "visualizer-classic",
   "visualizer-cadenza",
   "visualizer-partita",

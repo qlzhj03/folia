@@ -25,6 +25,7 @@ describe('visualizer registry', () => {
             'machi',
             'nebbia',
             'metaphor',
+            'zuowang',
             'classic',
             'cadenza',
             'partita',

@@ -35,6 +35,7 @@ const STYLES = [
     ['machi', '町景', 'three.js'],
     ['nebbia', '雾笺', 'WebGL2 + 2D 画布'],
     ['metaphor', '隐喻', 'three.js'],
+    ['zuowang', '坐忘', '2D 画布'],
     ['cadenza', 'Mindscape', 'DOM + 2D 画布'],
     ['partita', '云阶', 'DOM'],
     ['fume', 'Fume', 'DOM + 2D 画布'],

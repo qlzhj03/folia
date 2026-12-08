@@ -294,6 +294,7 @@
 - `src/components/visualizer/still/entry.tsx`
 - `src/components/visualizer/tempera/entry.tsx`
 - `src/components/visualizer/tilt/entry.tsx`
+- `src/components/visualizer/zuowang/entry.tsx`
 
 ### `src/components/visualizer/tuningRegistry.ts`
 
