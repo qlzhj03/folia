@@ -69,6 +69,7 @@
 | 32+ | `src/components/visualizer/tuningDefinition.ts` |
 | 32+ | `src/components/visualizer/tuningRegistry.ts` |
 | 32+ | `src/components/visualizer/visualizerSeedHash.ts` |
+| 32+ | `src/components/visualizer/wordColoring.ts` |
 | 32+ | `src/components/wall/layout.ts` |
 | 32+ | `src/components/wall/wallSlots.ts` |
 | 32+ | `src/hooks/useReducedMotionFor.ts` |
@@ -320,6 +321,7 @@
 - `src/components/visualizer/sonnet/tuning.ts`
 - `src/components/visualizer/tempera/tuning.ts`
 - `src/components/visualizer/tilt/tuning.ts`
+- `src/components/visualizer/zuowang/tuning.ts`
 
 ### `src/library/registry.ts`
 
@@ -346,6 +348,7 @@
 - `src/components/visualizer/sonnet/tuning.ts`
 - `src/components/visualizer/tempera/tuning.ts`
 - `src/components/visualizer/tilt/tuning.ts`
+- `src/components/visualizer/zuowang/tuning.ts`
 
 ## 分层边界违规
 

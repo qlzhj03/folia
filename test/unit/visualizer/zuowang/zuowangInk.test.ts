@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crossesRidge, isOverInk, ridgeHeightAt } from '@/components/visualizer/zuowang/zuowangInk';
+import { crossesRidge, isOverInk, ridgeHeightAt, ridgeToLocal } from '@/components/visualizer/zuowang/zuowangInk';
 
 // test/unit/visualizer/zuowang/zuowangInk.test.ts
 // 亮章裸字压在墨区上要反色：判断依据是背景绘制器这一帧返回的山脊采样点。
@@ -88,5 +88,19 @@ describe('crossesRidge', () => {
     it('covers more glyphs as they get taller', () => {
         expect(crossesRidge(RIDGE, 100, 150, 20)).toBe(false);
         expect(crossesRidge(RIDGE, 100, 150, 60)).toBe(true);
+    });
+});
+
+describe('ridgeToLocal', () => {
+    it('turns canvas pixels into the text layer’s logical pixels at any density', () => {
+        // 2 倍密度、文字区中心在画布 (960, 496)：左边缘回到 -480，右边缘回到 +480。
+        expect(ridgeToLocal([{ x: 0, y: 496 }, { x: 1920, y: 992 }], 2, 960, 496)).toEqual([
+            { x: -480, y: 0 },
+            { x: 480, y: 248 },
+        ]);
+    });
+
+    it('leaves a 1× ridge where it is, relative to the centre', () => {
+        expect(ridgeToLocal([{ x: 100, y: 200 }], 1, 480, 248)).toEqual([{ x: -380, y: -48 }]);
     });
 });

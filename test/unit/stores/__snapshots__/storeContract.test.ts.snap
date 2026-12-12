@@ -257,5 +257,6 @@ exports[`store contract > keeps every localStorage key the stores read or write 
   "wallpaper_mode",
   "web_obs_theme_mode",
   "window_titlebar_side",
+  "zuowang_tuning",
 ]
 `;

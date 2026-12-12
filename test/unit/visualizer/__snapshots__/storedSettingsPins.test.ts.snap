@@ -57,6 +57,7 @@ exports[`what is read at start-up > from a JSON list under every key 1`] = `
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -117,6 +118,7 @@ exports[`what is read at start-up > from a JSON number under every key 1`] = `
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -177,6 +179,7 @@ exports[`what is read at start-up > from a JSON text under every key 1`] = `
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -217,6 +220,7 @@ exports[`what is read at start-up > from a stored object that holds one field on
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"paper","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -277,6 +281,7 @@ exports[`what is read at start-up > from an empty text under every key 1`] = `
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -337,6 +342,7 @@ exports[`what is read at start-up > from text that is not JSON under every key 1
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -397,6 +403,7 @@ exports[`what is read at start-up > from the JSON null under every key 1`] = `
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -437,6 +444,7 @@ exports[`what is read at start-up > from the current shape of every key 1`] = `
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""pendolo"",
   "visualizerOpacity": "0.6",
+  "zuowangTuning": "{"render":{"scale":0.75,"antialias":"global"},"chapter":"table","typography":"serif","keywordColors":false,"tableLines":3,"tileMotion":false}",
 }
 `;
 
@@ -477,6 +485,7 @@ exports[`what is read at start-up > from the old shapes still on disks 1`] = `
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""cadenza"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -517,6 +526,7 @@ exports[`what is read at start-up > from values out of range, of the wrong kind,
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"serif","keywordColors":true,"tableLines":4,"tileMotion":true}",
 }
 `;
 
@@ -566,6 +576,7 @@ exports[`what is read at start-up > with nothing stored 1`] = `
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""classic"",
   "visualizerOpacity": "1",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 
@@ -1714,6 +1725,61 @@ exports[`what is written > by a change and by a reset of 'tilt_tuning' 1`] = `
 ]
 `;
 
+exports[`what is written > by a change and by a reset of 'zuowang_tuning' 1`] = `
+[
+  {
+    "from": "nothing stored",
+    "patch": "{"chapter":"table"}",
+    "written": "{"render":{"scale":"global","antialias":"global"},"chapter":"table","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
+  },
+  {
+    "from": "nothing stored",
+    "patch": "{"chapter":"stage","typography":"serif","tableLines":99,"tileMotion":false}",
+    "written": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"serif","keywordColors":true,"tableLines":4,"tileMotion":false}",
+  },
+  {
+    "from": "nothing stored",
+    "patch": "{"keywordColors":false,"render":{"scale":0.75,"antialias":"global"}}",
+    "written": "{"render":{"scale":0.75,"antialias":"global"},"chapter":"auto","typography":"serif","keywordColors":false,"tableLines":4,"tileMotion":false}",
+  },
+  {
+    "from": "nothing stored",
+    "patch": "{"tableLines":null}",
+    "written": "{"render":{"scale":0.75,"antialias":"global"},"chapter":"auto","typography":"serif","keywordColors":false,"tableLines":2,"tileMotion":false}",
+  },
+  {
+    "from": "nothing stored",
+    "reset": true,
+    "written": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
+  },
+  {
+    "from": "the current shape",
+    "patch": "{"chapter":"table"}",
+    "written": "{"render":{"scale":0.75,"antialias":"global"},"chapter":"table","typography":"serif","keywordColors":false,"tableLines":3,"tileMotion":false}",
+  },
+  {
+    "from": "the current shape",
+    "patch": "{"chapter":"stage","typography":"serif","tableLines":99,"tileMotion":false}",
+    "written": "{"render":{"scale":0.75,"antialias":"global"},"chapter":"auto","typography":"serif","keywordColors":false,"tableLines":4,"tileMotion":false}",
+  },
+  {
+    "from": "the current shape",
+    "patch": "{"keywordColors":false,"render":{"scale":0.75,"antialias":"global"}}",
+    "written": "{"render":{"scale":0.75,"antialias":"global"},"chapter":"auto","typography":"serif","keywordColors":false,"tableLines":4,"tileMotion":false}",
+  },
+  {
+    "from": "the current shape",
+    "patch": "{"tableLines":null}",
+    "written": "{"render":{"scale":0.75,"antialias":"global"},"chapter":"auto","typography":"serif","keywordColors":false,"tableLines":2,"tileMotion":false}",
+  },
+  {
+    "from": "the current shape",
+    "reset": true,
+    "written": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
+  },
+]
+`;
+
 exports[`what is written > for the chosen style, the chosen background, the opacities, the two switches of the common background and the web pages 1`] = `
 [
   {
@@ -1985,6 +2051,7 @@ exports[`what is written > for the chosen style, the chosen background, the opac
   "visualizerFrameRate": ""off"",
   "visualizerMode": ""partita"",
   "visualizerOpacity": "0.8",
+  "zuowangTuning": "{"render":{"scale":"global","antialias":"global"},"chapter":"auto","typography":"theme","keywordColors":true,"tableLines":2,"tileMotion":true}",
 }
 `;
 

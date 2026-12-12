@@ -22,8 +22,7 @@ const UNSUNG_ON_INK = 0.45;
 const FADE_DURATION = 0.35;
 /** 整行比第一句开始早多少秒淡入。 */
 const FADE_LEAD = 0.25;
-/** 跨山脊边界的字勾一圈纸色细边：线宽是字号的这个比例。 */
-const EDGE_STROKE = 0.035;
+/** 跨山脊边界的字按山脊剪成两半：纸区一半用墨色，墨区一半用纸色。 */
 
 const mixRgb = (from: ZuowangRgb, to: ZuowangRgb, amount: number): ZuowangRgb => [
     from[0] + (to[0] - from[0]) * amount,
@@ -79,6 +78,69 @@ export const crossesRidge = (
     return ridge !== null && Math.abs(canvasY - ridge) < halfHeight;
 };
 
+/** 山脊点从画布像素换到文字层的局部坐标（逻辑像素，原点是文字区中心）。 */
+export const ridgeToLocal = (
+    ridge: ReadonlyArray<{ x: number; y: number }>,
+    scale: number,
+    centreX: number,
+    centreY: number,
+): Array<{ x: number; y: number }> => {
+    // centreX / centreY 是画布像素，局部坐标是逻辑像素：先把中心除以像素密度再相减。
+    const centreLocalX = centreX / scale;
+    const centreLocalY = centreY / scale;
+    return ridge.map(point => ({
+        x: point.x / scale - centreLocalX,
+        y: point.y / scale - centreLocalY,
+    }));
+};
+
+/**
+ * 把画布裁到山脊的一侧。调用方的变换已经是「像素密度 × 平移（centreX, centreY）」，
+ * 所以山脊点要先换回这个局部坐标；山脊只划到 `last.x` 时，右边仍是纸区。
+ */
+const clipRidgeSide = (
+    context: Context2D,
+    ridge: ReadonlyArray<{ x: number; y: number }>,
+    scale: number,
+    centreX: number,
+    centreY: number,
+    side: 'paper' | 'ink',
+) => {
+    if (ridge.length === 0) return;
+    const local = ridgeToLocal(ridge, scale, centreX, centreY);
+    const centreLocalX = centreX / scale;
+    const centreLocalY = centreY / scale;
+    const width = context.canvas.width / scale;
+    const height = context.canvas.height / scale;
+    const left = -centreLocalX;
+    const top = -centreLocalY;
+    const right = width - centreLocalX;
+    const bottom = height - centreLocalY;
+    const first = local[0];
+    const last = local[local.length - 1];
+
+    context.beginPath();
+    if (side === 'paper') {
+        context.moveTo(left, top);
+        context.lineTo(right, top);
+        // 山脊还没划到的部分全是纸。
+        context.lineTo(last.x, top);
+        context.lineTo(last.x, last.y);
+        for (let index = local.length - 1; index >= 0; index -= 1) {
+            context.lineTo(local[index].x, local[index].y);
+        }
+    } else {
+        context.moveTo(first.x, first.y);
+        for (let index = 1; index < local.length; index += 1) {
+            context.lineTo(local[index].x, local[index].y);
+        }
+        context.lineTo(last.x, bottom);
+        context.lineTo(left, bottom);
+    }
+    context.closePath();
+    context.clip();
+};
+
 export interface ZuowangInkPaintOptions {
     palette: ZuowangPalette;
     font: string;
@@ -126,39 +188,48 @@ export const paintZuowangInk = (
     context.save();
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.lineJoin = 'round';
 
     placement.glyphs.forEach(glyph => {
         const canvasX = centreX + glyph.x * scale;
         const canvasY = centreY + glyph.y * scale;
         const onInk = isOverInk(ridge, canvasX, canvasY);
         const sung = time >= glyph.startTime;
+        const keyword = options.isKeyword(glyph);
 
-        let color: ZuowangRgb;
-        if (sung) {
-            color = options.isKeyword(glyph)
-                ? options.keywordColor
-                : (onInk ? palette.paper : palette.ink);
-        } else if (onInk) {
-            color = mixRgb(palette.ink, palette.paper, UNSUNG_ON_INK);
-        } else {
-            color = mixRgb(palette.paper, palette.ink, UNSUNG_INK);
+        // 纸区、墨区各自的颜色：已唱是墨/纸，未唱是两种灰。
+        const paperColor = sung
+            ? (keyword ? options.keywordColor : palette.ink)
+            : mixRgb(palette.paper, palette.ink, UNSUNG_INK);
+        const inkColor = sung
+            ? (keyword ? options.keywordColor : palette.paper)
+            : mixRgb(palette.ink, palette.paper, UNSUNG_ON_INK);
+
+        const paint = (color: ZuowangRgb) => {
+            context.save();
+            context.translate(glyph.x, glyph.y);
+            context.rotate(glyph.rotation);
+            context.fillStyle = cssOf(color);
+            context.fillText(glyph.char, 0, 0);
+            context.restore();
+        };
+
+        if (crossesRidge(ridge, canvasX, canvasY, glyph.size * scale * 0.5)) {
+            // 跨边界的字按山脊剪成两半：上半留在纸上用墨色，下半落进墨区用纸色。
+            (['paper', 'ink'] as const).forEach(side => {
+                context.save();
+                context.globalAlpha = fade;
+                context.font = glyphFont(options.weight, glyph.size, options.font);
+                clipRidgeSide(context, ridge, scale, centreX, centreY, side);
+                paint(side === 'paper' ? paperColor : inkColor);
+                context.restore();
+            });
+            return;
         }
 
         context.save();
         context.globalAlpha = fade;
         context.font = glyphFont(options.weight, glyph.size, options.font);
-        context.translate(glyph.x, glyph.y);
-        context.rotate(glyph.rotation);
-        // 横跨山脊边界的字勾一圈纸色细边：纸区上这圈边与纸同色看不见，
-        // 墨区上它给字勾出亮边，两半都读得出来。
-        if (crossesRidge(ridge, canvasX, canvasY, glyph.size * scale * 0.5)) {
-            context.strokeStyle = cssOf(palette.paper);
-            context.lineWidth = glyph.size * EDGE_STROKE;
-            context.strokeText(glyph.char, 0, 0);
-        }
-        context.fillStyle = cssOf(color);
-        context.fillText(glyph.char, 0, 0);
+        paint(onInk ? inkColor : paperColor);
         context.restore();
     });
 

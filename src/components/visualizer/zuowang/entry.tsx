@@ -1,5 +1,10 @@
 import React from 'react';
-import { defineVisualizer } from '../definition';
+import { Sparkles } from 'lucide-react';
+import { QuickControlChip, QuickControlToggle, cycleValue } from '../../shared/QuickControlChip';
+import { defineVisualizer, type VisualizerQuickControlsProps } from '../definition';
+import ZuowangSettingsPanel, { ZUOWANG_CHAPTER_LABEL_KEYS, ZUOWANG_TYPOGRAPHY_LABEL_KEYS } from './ZuowangSettingsPanel';
+import zuowangTuning from './tuning';
+import { ZUOWANG_CHAPTER_MODES, ZUOWANG_TYPOGRAPHIES, type ZuowangTuning } from './types';
 
 const VisualizerZuowang = React.lazy(() => import('./VisualizerZuowang'));
 
@@ -29,5 +34,33 @@ export default defineVisualizer({
     },
     // 画面自己铺底（牌桌或宣纸），所以不要共用背景；播放页透明时底不画，留给渲染器判断。
     background: false,
-    render: props => <VisualizerZuowang {...props} />,
+    usesWordSegmentation: true,
+    ownFontSizeNoticeKey: 'options.zuowangFontSizeAutoNotice',
+    render: props => <VisualizerZuowang {...props} zuowangTuning={zuowangTuning.read(props.visualizerTunings)} />,
+    renderSettingsPanel: props => <ZuowangSettingsPanel {...props} />,
+    renderQuickControls: ({ tuning, onTuningChange, t }: VisualizerQuickControlsProps<ZuowangTuning>) => {
+        const chapter = t(ZUOWANG_CHAPTER_LABEL_KEYS[tuning.chapter]);
+        const typography = t(ZUOWANG_TYPOGRAPHY_LABEL_KEYS[tuning.typography]);
+        return (
+            <>
+                <QuickControlChip
+                    label={chapter}
+                    title={`${t('options.zuowangChapter')}: ${chapter}`}
+                    onClick={() => onTuningChange({ chapter: cycleValue(ZUOWANG_CHAPTER_MODES, tuning.chapter) })}
+                />
+                <QuickControlChip
+                    label={typography}
+                    title={`${t('options.zuowangTypography')}: ${typography}`}
+                    onClick={() => onTuningChange({ typography: cycleValue(ZUOWANG_TYPOGRAPHIES, tuning.typography) })}
+                />
+                <QuickControlToggle
+                    active={tuning.keywordColors}
+                    onToggle={() => onTuningChange({ keywordColors: !tuning.keywordColors })}
+                    label={t('options.zuowangKeywordColors')}
+                >
+                    <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
+                </QuickControlToggle>
+            </>
+        );
+    },
 });

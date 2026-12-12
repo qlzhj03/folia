@@ -173,10 +173,12 @@ export interface ZuowangTilesPaintInput {
     seed: number;
     /** 重点字的放大倍率（按字形给）。 */
     emphasisOf: (glyph: ZuowangPlacedGlyph) => number;
+    /** 这一行整体的不透明度：槽位被后面的一行占用时，这一行在自己的槽里淡出。1 是原样。 */
+    alpha?: number;
 }
 
 /**
- * 画一整行牌。坐标原点是文字区中心（调用方先 translate 到那里）。
+ * 画一整行牌。坐标原点是这一行文字区的中心（调用方先 translate 到那里）。
  * 每帧只读 `time`，不持有任何跨帧状态：排版一次算完，这里只按逐字时间揭示。
  */
 export const paintZuowangTiles = (
@@ -186,10 +188,16 @@ export const paintZuowangTiles = (
 ) => {
     const { placement, time, diagonal, motion, seed, emphasisOf } = input;
     if (placement.glyphs.length === 0) return;
+    const lineAlpha = input.alpha ?? 1;
 
-    const states = placement.glyphs.map(glyph => (
-        resolveZuowangTileState(glyph, time, motion, seed, diagonal, emphasisOf(glyph))
-    ));
+    const states = placement.glyphs.map(glyph => {
+        const state = resolveZuowangTileState(glyph, time, motion, seed, diagonal, emphasisOf(glyph));
+        if (lineAlpha < 1) {
+            state.alpha *= lineAlpha;
+            state.echoes.forEach(echo => { echo.alpha *= lineAlpha; });
+        }
+        return state;
+    });
 
     // 先画残影与烟尘，再画牌：牌压在残影上面。
     placement.glyphs.forEach((glyph, index) => {

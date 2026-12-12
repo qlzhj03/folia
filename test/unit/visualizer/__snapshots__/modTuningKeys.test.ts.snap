@@ -997,5 +997,34 @@ exports[`mod tuning keys > are pinned, so a renamed or dropped key is a visible 
       "type": "number",
     },
   },
+  "zuowang": {
+    "chapter": {
+      "options": [
+        "auto",
+        "table",
+        "paper",
+      ],
+      "type": "choice",
+    },
+    "keywordColors": {
+      "type": "boolean",
+    },
+    "tableLines": {
+      "max": 4,
+      "min": 1,
+      "step": 1,
+      "type": "number",
+    },
+    "tileMotion": {
+      "type": "boolean",
+    },
+    "typography": {
+      "options": [
+        "theme",
+        "serif",
+      ],
+      "type": "choice",
+    },
+  },
 }
 `;
